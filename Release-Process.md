@@ -1,7 +1,12 @@
 
 # Uploading Snapshots and Releases to Maven Central with Travis
 
-We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and changed gpg keys to be used just once, so there is now hassle with key management.
+We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and simplified the process by using adhoc created gpg keys just once, so there is now hassle with key management.
+
+
+**TLDR;** Release with just pushing a git tag or pressing 'create release' in Github.
+
+---
 
 Basically you have 3 steps ([OSSRH
 Guide](http://central.sonatype.org/pages/ossrh-guide.html)):
