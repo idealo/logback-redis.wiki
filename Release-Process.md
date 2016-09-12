@@ -250,7 +250,7 @@ variables on the settings page. For example, for the `logback-redis` project
 under `idealo` namespace, the url looks like this:
 `https://travis-ci.org/idealo/logback-redis/settings`.
 
-![travis-settings](/img/travis-settings.png)
+![travis-settings](https://github.com/idealo/logback-redis/wiki/img/travis-settings.png)
 
 Fill `SONATYPE_USERNAME` and `SONATYPE_PASSWORD` with your jira
 credentials and `GPG_PASSPHRASE` with your gpg passphrase. The
