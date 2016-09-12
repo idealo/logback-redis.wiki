@@ -1,7 +1,7 @@
 
 # Uploading Snapshots and Releases to Maven Central with Travis
 
-We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/)
+We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and changed gpg keys to be used just once, so there is now hassle with key management.
 
 Basically you have 3 steps ([OSSRH
 Guide](http://central.sonatype.org/pages/ossrh-guide.html)):
@@ -16,8 +16,7 @@ Guide](http://central.sonatype.org/pages/ossrh-guide.html)):
     -   Modify your pom.xml
     -   Add build plugins for binaries, javadoc and sources jar files
         and gpg signing
-    -   Create a gpg key
-    -   Sign your builds
+    -   (Creation of a gpg key and signing your builds is done implicitly)
     -   Integrate this with travis secured environment variables
 
 ## Setup
