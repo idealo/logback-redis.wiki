@@ -1,7 +1,7 @@
 
 # Uploading Snapshots and Releases to Maven Central with Travis
 
-We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and simplified the process by using adhoc created gpg keys just once, so there is now hassle with key management.
+We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and simplified the process by using adhoc created gpg keys just once, so there is no hassle with key management.
 
 For a working example, you may check out our project [logback-redis](https://github.com/idealo/logback-redis)
 
