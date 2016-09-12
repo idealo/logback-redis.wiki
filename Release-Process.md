@@ -153,56 +153,64 @@ those steps:
   </profiles>
 ```
 
-### Generate gpg key
+## Creating GPG-Keys
 
-To sign your packages, you have to add a gpg key. To create a gpg key
-follow the steps at [gpg guide at
-sonatype.org](http://central.sonatype.org/pages/working-with-pgp-signatures.html).
+We create our temporary GPG-Keys on-the-fly with the following script:
+
+```bash
+
+#!/usr/bin/env bash
+
+set -e
+
+# create a random passphrase
+export GPG_PASSPHRASE=$(echo "$RANDOM$(date)" | md5sum | cut -d\  -f1)
+
+# configuration to generate gpg keys
+cat >gen-key-script <<EOF
+    %echo Generating a basic OpenPGP key
+    Key-Type: RSA
+    Key-Length: 4096
+    Subkey-Type: 1
+    Subkey-Length: 4096
+    Name-Real: Opensource Idealo
+    Name-Email: opensource-logback-redis@idealo.de
+    Expire-Date: 2y
+    Passphrase: ${GPG_PASSPHRASE}
+    %commit
+    %echo done
+EOF
+
+# create a local keypair with given configuration
+gpg --batch --gen-key gen-key-script
+
+
+# export created GPG key
+#
+# example output
+# sec   4096R/EDD32E8B 2016-09-08 [verfällt: 2018-09-08]
+# uid                  Lars K.W. Gohlke <lars.gohlke@idealo.de>
+# ssb   4096R/CC1613B2 2016-09-08
+# ssb   4096R/55B7CAA2 2016-09-08
+export GPG_KEYNAME=$(gpg -K | grep ^sec | cut -d/  -f2 | cut -d\  -f1 | head -n1)
+
+# cleanup local configuration
+shred gen-key-script
+
+# publish the gpg key
+gpg --send-keys ${GPG_KEYNAME}
+
+# wait for the key beeing accessible
+while(true); do
+  date
+  gpg --recv-keys ${GPG_KEYNAME} && break || sleep 30
+done
 
 ```
-    $ gpg --gen-key
-    Please select what kind of key you want:
-       (1) RSA and RSA (default)
-       (2) DSA and Elgamal
-       (3) DSA (sign only)
-       (4) RSA (sign only)
-    Your selection? 1
-    What keysize do you want? (2048)
-    Requested keysize is 2048 bits
-    Please specify how long the key should be valid.
-             0 = key does not expire
-          <n>  = key expires in n days
-          <n>w = key expires in n weeks
-          <n>m = key expires in n months
-          <n>y = key expires in n years
-    Key is valid for? (0)
-    Key does not expire at all
-    Is this correct? (y/N) y
 
-    Real name: Joe Doe
-    Email address: joe.doe@example.org
-    Comment: JD
-    You selected this USER-ID:
-        "Joe Doe (JD) joe.doe@example.org"
+This will provide maven with a key pair to sign our artifacts.
 
-    Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit? O
-    You need a Passphrase to protect your secret key.
-
-    gpg: key 750E67A6 marked as ultimately trusted
-    public and secret key created and signed.
-
-    gpg: checking the trustdb
-    gpg: 3 marginal(s) needed, 1 complete(s) needed, PGP trust model
-    gpg: depth: 0  valid:   2  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 2u
-    pub   2048R/750E67A6 2016-01-31
-          Key fingerprint = 6E70 DA17 1F4C 7DB8 586D  A100 6B3D 388D 750E 67A6
-    uid                  Joe Doe (JD) <joe.doe@example.org>
-    sub   2048R/533B368A 2016-01-31
-
-```
-
-This process will ask your for a passphrase, which is necessary to
-configure your settings.xml for the build.
+Signing is mandatory with sonatype.
 
 ## Create a settings.xml for the travis build
 
