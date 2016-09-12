@@ -348,7 +348,7 @@ fi
 ```
 
 This snippet sets the version in the pom file to the tag version (if
-it's a git tag). Afterwards a deploy will be triggered.
+it's a git tag aka release). Afterwards a deploy will be triggered only if it is a release.
 
 That's why in my `pom.xml` there is **always** a `-SNAPSHOT` qualifier
 and no final MAJOR.MINOR.PATCH version, yet. This part takes care of
@@ -359,7 +359,6 @@ creating a [SemVer](http://semver.org) version of the pom.xml.
 If you set this up correctly, your setup will work like this:
 
 1.  In your `pom.xml` you have `<version>0.1.0-SNAPSHOT</version>`
-2.  If you push a commit to master of your repository, a new snapshot
-    will be uploaded and is available as `0.1.0-SNAPSHOT`.
+2.  If you push a commit to master of your repository only the tests will run.
 3.  If you `git tag 0.1.0` and `git push --tags` afterwards, you will
     have `0.1.0` of your library available at maven central.
