@@ -1,7 +1,12 @@
 
 # Uploading Snapshots and Releases to Maven Central with Travis
 
-We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and changed gpg keys to be used just once, so there is now hassle with key management.
+We based the release process on [this tutorial](https://dracoblue.net/dev/uploading-snapshots-and-releases-to-maven-central-with-travis/) and simplified the process by using adhoc created gpg keys just once, so there is now hassle with key management.
+
+
+**TLDR;** Release with just pushing a git tag or pressing 'create release' in Github.
+
+---
 
 Basically you have 3 steps ([OSSRH
 Guide](http://central.sonatype.org/pages/ossrh-guide.html)):
@@ -99,7 +104,7 @@ those steps:
             <plugin>
                 <groupId>org.sonatype.plugins</groupId>
                 <artifactId>nexus-staging-maven-plugin</artifactId>
-                <version>1.6.3</version>
+                <version>1.6.7</version>
                 <extensions>true</extensions>
                 <configuration>
                     <serverId>ossrh</serverId>
@@ -136,7 +141,7 @@ those steps:
             <plugin>
               <groupId>org.apache.maven.plugins</groupId>
               <artifactId>maven-gpg-plugin</artifactId>
-              <version>1.5</version>
+              <version>1.6</version>
               <executions>
                 <execution>
                   <id>sign-artifacts</id>
@@ -263,58 +268,34 @@ under `idealo` namespace, the url looks like this:
 
 Fill `SONATYPE_USERNAME` and `SONATYPE_PASSWORD` with your tokens (NOT your actual credentials).
 
-## Create base64 of public / secret key
-
-Since we don't want to commit the secret keys for gpg signing, we want
-to add them as environment variables, too.
-
-Therefor we need to generate the key secrets as base64 encoded version
-with:
-
-```
-    $ gpg -a --export-secret-keys joe.doe@example.de | base64
-```
-
-and store it as the environment variable `GPG_SECRET_KEYS` in travis.
-
-Now generate ownertrust with:
-
-```
-    $ gpg --export-ownertrust | base64
-```
-
-and store it as the environment variable `GPG_OWNERTRUST` in travis.
-
 ## Add .travis.yml
 
 Your .travis.yml file could look like this:
 
 ```yaml
+
 language: java
+
 jdk:
   - oraclejdk8
-  - oraclejdk7
-  - openjdk7
-install:
-  - mvn --settings .travis/settings.xml install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
-before_install:
-  - echo $GPG_SECRET_KEYS | base64 --decode | $GPG_EXECUTABLE --import
-  - echo $GPG_OWNERTRUST | base64 --decode | $GPG_EXECUTABLE --import-ownertrust
+
+script: mvn --settings .travis/settings.xml clean  verify
+
 deploy:
   -
     provider: script
     script: .travis/deploy.sh
+    skip_cleanup: true
     on:
-      repo: ExampleOrg/my-library
-      branch: master
-      jdk: oraclejdk8
-  -
-    provider: script
-    script: .travis/deploy.sh
-    on:
-      repo: ExampleOrg/my-library
+      repo: idealo/logback-redis
       tags: true
       jdk: oraclejdk8
+
+
+notifications:
+  email:
+    - opensource-logback-redis@idealo.de
+
 ```
 
 It's __very important__ to override the `install` instruction for mvn with
@@ -327,20 +308,38 @@ Since it's easier to read if you have all deploy steps in a separate
 file, I created a `.travis/deploy.sh` for this:
 
 ```bash
+#!/usr/bin/env bash
+
+set -e
+
+# only do deployment, when travis detects a new tag
 if [ ! -z "$TRAVIS_TAG" ]
 then
     echo "on a tag -> set pom.xml <version> to $TRAVIS_TAG"
-    mvn --settings .travis/settings.xml org.codehaus.mojo:versions-maven-plugin:2.1:set -DnewVersion=$TRAVIS_TAG 1>/dev/null 2>/dev/null
+    mvn --settings .travis/settings.xml org.codehaus.mojo:versions-maven-plugin:2.3:set -DnewVersion=$TRAVIS_TAG -Prelease
+
+    if [ ! -z "$TRAVIS" -a -f "$HOME/.gnupg" ]; then
+        shred -v ~/.gnupg/*
+        rm -rf ~/.gnupg
+    fi
+
+    source .travis/gpg.sh
+
+    mvn clean deploy --settings .travis/settings.xml -DskipTests=true -B -U -Prelease
+
+
+    if [ ! -z "$TRAVIS" ]; then
+        shred -v ~/.gnupg/*
+        rm -rf ~/.gnupg
+    fi
 else
     echo "not on a tag -> keep snapshot version in pom.xml"
 fi
 
-mvn clean deploy --settings .travis/settings.xml -DskipTests=true -B -U
-
 ```
 
 This snippet sets the version in the pom file to the tag version (if
-it's a git tag). Afterwards a deploy will be triggered.
+it's a git tag aka release). Afterwards a deploy will be triggered only if it is a release.
 
 That's why in my `pom.xml` there is **always** a `-SNAPSHOT` qualifier
 and no final MAJOR.MINOR.PATCH version, yet. This part takes care of
@@ -351,7 +350,6 @@ creating a [SemVer](http://semver.org) version of the pom.xml.
 If you set this up correctly, your setup will work like this:
 
 1.  In your `pom.xml` you have `<version>0.1.0-SNAPSHOT</version>`
-2.  If you push a commit to master of your repository, a new snapshot
-    will be uploaded and is available as `0.1.0-SNAPSHOT`.
+2.  If you push a commit to master of your repository only the tests will run.
 3.  If you `git tag 0.1.0` and `git push --tags` afterwards, you will
     have `0.1.0` of your library available at maven central.
