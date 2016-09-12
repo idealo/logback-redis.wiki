@@ -230,7 +230,7 @@ The following settings.xml should be available in your git repository at
           <activeByDefault>true</activeByDefault>
         </activation>
         <properties>
-          <gpg.executable>${env.GPG_EXECUTABLE}</gpg.executable>
+          <gpg.executable>gpg</gpg.executable>
           <gpg.passphrase>${env.GPG_PASSPHRASE}</gpg.passphrase>
         </properties>
       </profile>
@@ -239,9 +239,10 @@ The following settings.xml should be available in your git repository at
 
 ```
 
-As you can see we'll use environment-Variables to configure passphrase
-and sonatype password, so you don't need to commit those to your source
-repository (which would be a very stupid thing to do!).
+As you can see we'll use environment-variables to configure passphrase
+and sonatype password. (Those are tokens, not your real account passwords. See below.)
+
+![sonatype-settings](https://github.com/idealo/logback-redis/wiki/img/sonatype-token.png)
 
 ## Add the secrets to your Travis Settings Page
 
