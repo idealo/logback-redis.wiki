@@ -326,7 +326,7 @@ then
 
     source .travis/gpg.sh
 
-    mvn clean deploy --settings .travis/settings.xml -DskipTests=true -B -U -Prelease
+    mvn clean deploy --settings .travis/settings.xml -DskipTests=true --batch-mode --update-snapshots -Prelease
 
 
     if [ ! -z "$TRAVIS" ]; then
