@@ -161,7 +161,7 @@ those steps:
 
 ## Creating GPG-Keys
 
-We create our temporary GPG-Keys on-the-fly with the following script:
+We create our temporary GPG-Keys on-the-fly with the following script (`.travis/gpg.sh`):
 
 ```bash
 
@@ -204,12 +204,14 @@ export GPG_KEYNAME=$(gpg -K | grep ^sec | cut -d/  -f2 | cut -d\  -f1 | head -n1
 shred gen-key-script
 
 # publish the gpg key
-gpg --send-keys ${GPG_KEYNAME}
+# (use keyserver.ubuntu.com as travis request keys from this server, 
+#  we avoid synchronization issues, while releasing) 
+gpg --keyserver keyserver.ubuntu.com --send-keys ${GPG_KEYNAME}
 
 # wait for the key beeing accessible
 while(true); do
   date
-  gpg --recv-keys ${GPG_KEYNAME} && break || sleep 30
+  gpg --keyserver keyserver.ubuntu.com  --recv-keys ${GPG_KEYNAME} && break || sleep 30
 done
 
 ```
