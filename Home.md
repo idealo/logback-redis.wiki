@@ -1,7 +1,7 @@
 # Creating a new Release
 In order to create a new release, you need to tag the master branch with 
 
-- release number
+- release number (please use [semantic versioning](http://semver.org/))
 - title 
 - description
 
