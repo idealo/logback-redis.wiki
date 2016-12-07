@@ -23,4 +23,5 @@ Another similiar library is aqlu/logstash-logback-encoder-extends [2].
 
 
 [1] https://github.com/logstash/logstash-logback-encoder
+
 [2] https://github.com/aqlu/logstash-logback-encoder-extends
